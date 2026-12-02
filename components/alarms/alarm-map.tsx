@@ -11,9 +11,11 @@ import Point from 'ol/geom/Point';
 import { Icon, Style } from 'ol/style';
 import { XYZ } from "ol/source";
 import { fromLonLat } from "ol/proj";
+import { useAlarm } from "@/components/providers/alarm-provider";
 
-export default function AlarmMap(props: { geo?: string; className?: string; }) {
-    const { geo, className } = props;
+export default function AlarmMap(props: { className?: string; }) {
+    const { className } = props;
+    const geo = useAlarm().alarm.geo;
 
     useEffect(() => {
 

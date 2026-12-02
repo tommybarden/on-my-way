@@ -4,10 +4,12 @@ import {getStartedUnits} from "@/services/client/units";
 import {calculateStartedUnits, formatTime} from "@/utils/helpers";
 import {Unit} from "@/utils/types";
 import {useEffect, useState} from "react";
+import {useAlarm} from "@/components/providers/alarm-provider";
 
 
-export default function StartedUnitsList(props: { alarmId: number; className?: string; }) {
-    const {alarmId, className} = props;
+export default function StartedUnitsList(props: { className?: string; }) {
+    const {className} = props;
+    const alarmId = useAlarm().alarm.id ?? 0;
     const [units, setUnits] = useState<Unit[]>([]);
 
     useEffect(() => {

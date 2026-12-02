@@ -4,13 +4,17 @@ import { getConfirmed } from "@/services/client/alarms";
 import { removeSubscription, subscribeToConfirmed } from "@/services/client/subscriptions";
 import { calculateConfirmed } from "@/utils/helpers";
 import { formatTime } from "@/utils/helpers";
-import { User, Response } from "@/utils/types";
+import { Response } from "@/utils/types";
 import { Flame, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAlarm } from "@/components/providers/alarm-provider";
+import { useUsers } from "@/components/providers/users-provider";
 
-export default function ConfirmedList(props: { users: Record<string, User>; alarmId: number; className?: string; }) {
+export default function ConfirmedList(props: { className?: string; }) {
     const [confirmed, setConfirmed] = useState<Response[]>([]);
-    const { users, alarmId, className } = props;
+    const { className } = props;
+    const users = useUsers();
+    const alarmId = useAlarm().alarm.id ?? 0;
 
     useEffect(() => {
         if (!alarmId) return;
@@ -28,7 +32,7 @@ export default function ConfirmedList(props: { users: Record<string, User>; alar
         fetchConfirmed();
 
         const subscription = subscribeToConfirmed((payload) => {
-            console.log("Ny kvittering, hämtar hela listan...", payload);
+            console.log("New confirmation, fetching the whole list...", payload);
             fetchConfirmed();
         });
 

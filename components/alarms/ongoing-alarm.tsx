@@ -1,18 +1,20 @@
-import { getOngoingAlarm } from "@/services/client/alarms";
+'use client'
+
+import { useAlarm } from "@/components/providers/alarm-provider";
 import { filterUnits, prettyDate } from "@/utils/helpers";
 
-export default async function OngoingAlarm(props: { className?: string; }) {
+export default function OngoingAlarm(props: { className?: string; }) {
     const { className } = props;
-    const current_alarm = await getOngoingAlarm();
+    const { alarm: current_alarm } = useAlarm();
 
-    return current_alarm && (
+    return (
         <div className={className + ' p-4 lg:text-3xl xl:text-4xl'}>
             <div className="flex justify-between mb-6">
                 <div>
                     <strong>Aktuellt larm</strong>
                 </div>
                 <div>
-                    <span>{prettyDate(current_alarm.created_at, { time: true })}</span>
+                    <span>{prettyDate(current_alarm.created_at ?? '', { time: true })}</span>
                 </div>
             </div>
 

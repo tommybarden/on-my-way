@@ -1,8 +1,11 @@
-import {User} from "@/utils/types";
+'use client'
+
+import {useUsers} from "@/components/providers/users-provider";
 import {Contact} from "lucide-react";
 
-export default function UsersList(props: { users: Record<string, User>; className?: string; }) {
-    const {users, className} = props;
+export default function UsersList(props: { className?: string; }) {
+    const {className} = props;
+    const users = useUsers();
 
     if (!users) {
         return null

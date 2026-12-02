@@ -2,9 +2,11 @@
 
 import { Button } from "@/components/ui/button"
 import { MapPin } from "lucide-react";
+import { useAlarm } from "@/components/providers/alarm-provider";
 
-export default function MapLink(props: { geo?: string; className?: string }) {
-    const { geo, className } = props
+export default function MapLink(props: { className?: string }) {
+    const { className } = props
+    const geo = useAlarm().alarm.geo
 
     if (!geo || geo.trim() === '' || geo.trim() === '0') {
         return null

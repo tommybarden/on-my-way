@@ -5,8 +5,10 @@ import OngoingAlarm from "@/components/alarms/ongoing-alarm";
 import ConfirmButtons from "@/components/confirms/confirm-buttons";
 import ConfirmedList from "@/components/confirms/confirmed-list";
 import StartedUnitsList from "@/components/confirms/started-units";
-import { getOngoingAlarm } from "@/services/client/alarms";
-import { getAllUsers, getCurrentUser } from "@/services/server/users";
+import { AlarmProvider } from "@/components/providers/alarm-provider";
+import { UsersProvider } from "@/components/providers/users-provider";
+import { getOngoingAlarm, isCanceledAlarm } from "@/services/client/alarms";
+import { getAllUsers } from "@/services/server/users";
 import { FireExtinguisher } from "lucide-react";
 
 export default async function ProfilePage() {
@@ -23,25 +25,24 @@ export default async function ProfilePage() {
         )
     }
 
-    const user = await getCurrentUser();
-    const users = await getAllUsers();
-
-    if (!user) {
-        return "Ett fel uppstod. Starta om appen."
-    }
+    // The logged-in user comes from CurrentUserProvider in app/(secure)/layout.tsx
+    const [isCanceled, users] = await Promise.all([isCanceledAlarm(), getAllUsers()]);
 
     return (
-        <div className="flex-1 w-full flex flex-col gap-2">
+        <UsersProvider users={users ?? {}}>
+            <AlarmProvider alarm={current_alarm} isCanceled={isCanceled}>
+                <div className="flex-1 w-full flex flex-col gap-2">
 
-            <AlarmListener />
-            <AlarmCanceled className="rounded-md border-accent border-2" />
-            <OngoingAlarm className="rounded-md border-accent border-2" />
-            <MapLink geo={current_alarm?.geo ?? 0} className="rounded-md border-accent border-2" />
-            <ConfirmButtons userId={user?.id ?? ""} alarmId={current_alarm?.id}
-                className="rounded-md border-accent border-2" />
-            <StartedUnitsList alarmId={current_alarm?.id ?? 0} className="rounded-md border-accent border-2" />
-            <ConfirmedList users={users ?? []} alarmId={current_alarm?.id ?? 0} className="rounded-md border-accent border-2" />
+                    <AlarmListener />
+                    <AlarmCanceled className="rounded-md border-accent border-2" />
+                    <OngoingAlarm className="rounded-md border-accent border-2" />
+                    <MapLink className="rounded-md border-accent border-2" />
+                    <ConfirmButtons className="rounded-md border-accent border-2" />
+                    <StartedUnitsList className="rounded-md border-accent border-2" />
+                    <ConfirmedList className="rounded-md border-accent border-2" />
 
-        </div>
+                </div>
+            </AlarmProvider>
+        </UsersProvider>
     );
 }

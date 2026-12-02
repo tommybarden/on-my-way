@@ -1,9 +1,11 @@
-import {isCanceledAlarm} from "@/services/client/alarms";
+'use client'
+
+import {useAlarm} from "@/components/providers/alarm-provider";
 import {OctagonAlert} from "lucide-react";
 
-export default async function AlarmCanceled(props: { className?: string; }) {
+export default function AlarmCanceled(props: { className?: string; }) {
     const {className} = props;
-    const isCanceled = await isCanceledAlarm()
+    const {isCanceled} = useAlarm();
 
     if (isCanceled) {
         return (

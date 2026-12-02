@@ -4,8 +4,12 @@ import {useEffect, useState} from "react";
 import {getStationETA} from "@/utils/helpers";
 import {useRouter} from "next/navigation";
 import {confirmAlarm} from "@/services/client/alarms";
+import {useAlarm} from "@/components/providers/alarm-provider";
+import {useCurrentUser} from "@/components/providers/current-user-provider";
 
-export default function ConfirmButtons(props: { userId: string, alarmId: number; className?: string; }) {
+export default function ConfirmButtons(props: { className?: string; }) {
+    const alarmId = useAlarm().alarm.id ?? 0;
+    const userId = useCurrentUser().id ?? '';
     const [ETA, setETA] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -23,7 +27,7 @@ export default function ConfirmButtons(props: { userId: string, alarmId: number;
                         if (typeof eta === "number") {
                             setETA(eta);
                         } else {
-                            console.warn("ETA kunde inte beräknas – sätter till 1 minut");
+                            console.warn("Could not calculate ETA, falling back to 1 minute");
                             setETA(1); // fallback
                         }
                         setLoading(false);
@@ -45,7 +49,7 @@ export default function ConfirmButtons(props: { userId: string, alarmId: number;
 
     const confirm = (minutes: number) => {
         setSubmitting(true)
-        confirmAlarm(props.alarmId, minutes, props?.userId ?? '')
+        confirmAlarm(alarmId, minutes, userId)
             .then(r => {
                 console.log(r)
                 setSubmitting(false)

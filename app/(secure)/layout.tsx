@@ -1,3 +1,4 @@
+import { CurrentUserProvider } from "@/components/providers/current-user-provider";
 import { getCurrentUser } from "@/services/server/users";
 import { redirect } from "next/navigation";
 
@@ -12,8 +13,8 @@ export default async function Layout({ children, }: {
     }
 
     return (
-        <>
+        <CurrentUserProvider user={user}>
             {children}
-        </>
+        </CurrentUserProvider>
     );
 }
