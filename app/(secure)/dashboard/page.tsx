@@ -8,7 +8,7 @@ import {getAllUsers} from "@/services/server/users";
 import StartedUnitsList from "@/components/confirms/started-units";
 import ScreenSaver from "@/components/default/dashboard-screensaver";
 import AlarmCanceled from "@/components/alarms/alarm-canceled";
-import UsersList from "@/components/default/all-users";
+import AlarmStats from "@/components/default/alarm-stats";
 import {AlarmProvider} from "@/components/providers/alarm-provider";
 import {UsersProvider} from "@/components/providers/users-provider";
 
@@ -24,7 +24,7 @@ export default async function DashboardPage() {
 
     if (!current_alarm) {
         return (
-            <UsersProvider users={users ?? {}}>
+            <>
                 <ScreenSaver/>
                 <AlarmListener/>
                 <div className="flex flex-grow gap-6 justify-around">
@@ -32,10 +32,10 @@ export default async function DashboardPage() {
                         <AlarmList/>
                     </div>
                     <div className="basis-2/4">
-                        <UsersList/>
+                        <AlarmStats/>
                     </div>
                 </div>
-            </UsersProvider>
+            </>
         )
     }
 
