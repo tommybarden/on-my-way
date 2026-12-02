@@ -18,10 +18,19 @@ export function cn(...inputs: ClassValue[]) {
 
 /////
 
+// Units whose name starts with one of these prefixes are the station's own units.
+// Comma separated, e.g. "J1" or "J1, M3". Falls back to "J1" when not set.
+const ownUnitPrefixes = (process.env.NEXT_PUBLIC_OWN_UNIT_PREFIX?.trim() || 'J1')
+    .split(',')
+    .map(prefix => prefix.trim())
+    .filter(Boolean);
+
+const isOwnUnit = (unit: string) => ownUnitPrefixes.some(prefix => unit.startsWith(prefix));
+
 export const filterUnits = (input: string, own: boolean): string => {
     const units = input.split(',').map(unit => unit.trim());
 
-    return units.filter(unit => own ? unit.startsWith('J1') : !unit.startsWith('J1')).join(', ');
+    return units.filter(unit => own ? isOwnUnit(unit) : !isOwnUnit(unit)).join(', ');
 }
 
 export const prettyDate = (isoDate: string, options: PrettyDateOptions = {date: true, time: false}): string => {
