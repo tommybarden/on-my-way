@@ -84,7 +84,7 @@ export const getStationETA = async (lonlat: string) => {
         if (data.routes?.length) {
             const durationInSeconds = data.routes[0].summary.duration;
             const durationInMinutes = Math.max(Math.floor(durationInSeconds / 60), 1);
-            console.log(`Restid: ${durationInMinutes} minuter`);
+            console.log(`Travel time: ${durationInMinutes} minutes`);
             return durationInMinutes;
         } else return false;
     } catch (error) {

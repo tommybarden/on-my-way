@@ -9,10 +9,10 @@ export default function AlarmListener() {
 
         const reloadPage = () => {
             setTimeout(() => {
-                console.log('Laddar om!');
+                console.log('Reloading!');
                 window.location.reload();
                 //router.refresh()
-            }, 500); // Vänta 0,5 sek för att undvika race conditions
+            }, 500); // Wait 0.5 s to avoid race conditions
         }
 
         const autoReloadInterval = setInterval(() => {
@@ -20,7 +20,7 @@ export default function AlarmListener() {
         }, 43200000); // 12 timmar
 
         const subscription = subscribeToAlarms((newAlarm) => {
-            console.log("Ändring av larm upptäckt!", newAlarm);
+            console.log("Alarm change detected!", newAlarm);
 
             reloadPage()
         });

@@ -7,8 +7,8 @@ export default function RegisterServiceworker() {
         if ("serviceWorker" in navigator) {
             const wb = new Workbox("/sw.js");
             wb.register()
-                .then(reg => console.log("✅ Service Worker registrerad!", reg))
-                .catch(err => console.error("❌ Service Worker misslyckades", err));
+                .then(reg => console.log("✅ Service Worker registered!", reg))
+                .catch(err => console.error("❌ Service Worker failed", err));
         }
     }, []);
 

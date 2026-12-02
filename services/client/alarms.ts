@@ -40,7 +40,7 @@ export const confirmAlarm = async (alarm_id: number, minutes: number, user: stri
     try {
         const supabase = createClient();
 
-        // Radera befintligt svar, hantera eventuellt fel
+        // Delete any existing response, handle a possible error
         const { error: deleteError } = await supabase
             .from('Responses')
             .delete()

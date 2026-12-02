@@ -32,13 +32,13 @@ export const sendNotification = async (title: string, body?: string) => {
 
                 await webpush.sendNotification(parsedSubscription, payload);
             } catch (err) {
-                console.error("❌ Misslyckades att skicka notis:", err);
+                console.error("❌ Failed to send notification:", err);
                 failedSubscriptions.push(subscription);
             }
         })
     );
 
-    console.log("🔔 Skickade notiser, resultat:", sendResults);
+    console.log("🔔 Sent notifications, results:", sendResults);
 
     return { success: true, sentTo: subscriptions.length, failed: failedSubscriptions.length };
 };

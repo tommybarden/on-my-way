@@ -10,10 +10,17 @@ Package manager is **yarn** (`yarn dev`, `yarn build`, `yarn lint`). There is no
   all protected by the shared secret `API_KEY`. See `app/api/README.md`.
 - `services/server/*`: server actions and data access; `services/client/*`: browser-side Supabase calls.
 - `utils/supabase/`: Supabase clients. `createAdminClient` uses the service role key: server only.
+- `components/providers/`: shared page data, read with hooks instead of props.
+  `useCurrentUser()` works on every page in `app/(secure)` (set in its layout).
+  `useAlarm()` (ongoing alarm + `isCanceled`) and `useUsers()` work where the page wraps
+  its content in `<AlarmProvider>` / `<UsersProvider>`. Pages fetch on the server and pass
+  the data to the provider; components never fetch these themselves.
 
 ## Conventions
 
-- UI text and code comments are in **Swedish**. Write new UI text in Swedish.
+- UI text (anything the user sees) is in **Swedish**. Everything else is in **English**: code
+  comments, identifiers, log messages, error messages and API responses. Some older comments are
+  still in Swedish; translate them when you touch that code.
 - Users have no profile table. Their fields live in Supabase Auth `user_metadata`:
   `first_name`, `last_name`, `number` (string), `truck`, `smoke` (boolean).
   `services/server/users.ts` is the source of truth; keep `utils/types.ts` `User` in step with it.

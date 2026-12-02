@@ -26,7 +26,7 @@ export async function POST(request: Request) {
             const result = await sendNotification('Nytt larm!', 'Ålarm-backup');
             return NextResponse.json({ message: "Push-notiser skickade!", result }, { status: 200 });
         } catch (err) {
-            console.error("❌ Fel vid skickning av notiser:", err);
+            console.error("❌ Failed to send notifications:", err);
             return NextResponse.json({ error: "Misslyckades att skicka notiser" }, { status: 500 });
         }
 

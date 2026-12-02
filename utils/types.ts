@@ -42,6 +42,6 @@ export interface ConfirmedResponse extends Response {
 }
 
 export interface PrettyDateOptions {
-    date?: boolean; // Inkludera datum
-    time?: boolean; // Inkludera tid
+    date?: boolean; // Include date
+    time?: boolean; // Include time
 };

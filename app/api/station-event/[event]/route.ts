@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ ev
                 break;
 
             case 'abort':
-                console.log('Backade')
+                console.log('Abort')
                 await sendNotification('Backade!');
                 const cancelResult = await cancelAlarm();
                 if (!cancelResult) throw new Error("Failed to cancel alarm");
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ ev
                 break;
 
             case 'active':
-                console.log('Närvaro')
+                console.log('Active')
                 break;
 
             default:

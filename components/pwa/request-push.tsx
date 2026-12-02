@@ -22,7 +22,7 @@ export default function EnablePushButton() {
 
             const subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
-                applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY // VAPID-nyckel från push-server
+                applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY // VAPID key from the push server
             });
 
             const saved = await savePushSubscription(JSON.stringify(subscription))
@@ -30,7 +30,7 @@ export default function EnablePushButton() {
             setSubscribed(!!saved);
 
         } catch (error) {
-            console.error("Push-prenumeration misslyckades:", error);
+            console.error("Push subscription failed:", error);
             alert("Kunde inte aktivera push-notiser.");
         }
     }

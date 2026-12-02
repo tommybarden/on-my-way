@@ -9,12 +9,12 @@ export const getCurrentUser = async (): Promise<User | null> => {
     const { data, error } = await supabase.auth.getUser();
 
     if (error || !data?.user) {
-        console.error("Fel vid hämtning av användare:", error?.message);
-        return null; // Returnera null istället för ett tomt objekt
+        console.error("Error fetching user:", error?.message);
+        return null; // Return null instead of an empty object
     }
 
     const user = data.user;
-    const metadata = user.user_metadata || {}; // Säkerställ att metadata finns
+    const metadata = user.user_metadata || {}; // Make sure metadata exists
 
     const userData: User = {
         id: user.id,
@@ -33,12 +33,12 @@ export const getAllUsers = async (): Promise<Record<string, User>> => {
     const supabase = createAdminClient();
 
     const { data, error } = await supabase.auth.admin.listUsers();
-    if (error) throw error; // Hantera fel
+    if (error) throw error; // Handle errors
 
-    const users = data?.users || []; // Se till att users alltid är en array
+    const users = data?.users || []; // Make sure users is always an array
 
     const userData: User[] = users
-        .filter((user) => user.phone) // Filtrera ut användare utan telefonnummer
+        .filter((user) => user.phone) // Filter out users without a phone number
         .map((user) => ({
             id: user.id,
             phone: user.phone ?? '',
@@ -49,7 +49,7 @@ export const getAllUsers = async (): Promise<Record<string, User>> => {
             smoke: user.user_metadata?.smoke || false
         }));
 
-    // Korrekt typning i reduce
+    // Correct typing in reduce
     const usersById: Record<string, User> = userData.reduce((acc, user) => {
         acc[user.id ?? 0] = user;
         return acc;
@@ -92,7 +92,7 @@ export const updateUser = async (user: User) => {
         return false
     }
 
-    console.log('Uppdaterar!', user)
+    console.log('Updating!', user)
 
     const { data, error } = await supabase.auth.updateUser({
         data: {

@@ -31,9 +31,9 @@ export const createClient = async () => {
 };
 
 export const createAdminClient = () => {
-    // Skapa Admin-klienten med service role key
+    // Create the admin client with the service role key
     return createSupabaseClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!, // Samma URL som för den vanliga klienten
-        process.env.SUPABASE_SERVICE_ROLE_KEY! // Service role key, användes endast på serversidan
+        process.env.NEXT_PUBLIC_SUPABASE_URL!, // Same URL as the regular client
+        process.env.SUPABASE_SERVICE_ROLE_KEY! // Service role key, only used on the server
     );
 };

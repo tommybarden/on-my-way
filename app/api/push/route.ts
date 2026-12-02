@@ -2,9 +2,9 @@ import { sendNotification } from "@/services/server/notifications";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-    // Avstängd: routen är oskyddad och skickar notiser till alla prenumeranter.
-    // Ta bort raden nedan för att aktivera vid felsökning.
-    return NextResponse.json({ error: "Avstängd" }, { status: 404 });
+    // Disabled: this route is unprotected and sends notifications to all subscribers.
+    // Remove the line below to enable it for debugging.
+    return NextResponse.json({ error: "Disabled" }, { status: 404 });
 
     const messages = [
         { title: "TEST", body: "Testar bara" },
@@ -18,7 +18,7 @@ export async function GET() {
         const result = await sendNotification(randomMessage.title, randomMessage.body);
         return NextResponse.json({ message: "Push-notiser skickade!", result }, { status: 200 });
     } catch (err) {
-        console.error("❌ Fel vid skickning av notiser:", err);
+        console.error("❌ Failed to send notifications:", err);
         return NextResponse.json({ error: "Misslyckades att skicka notiser" }, { status: 500 });
     }
 }
