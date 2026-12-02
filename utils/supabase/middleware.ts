@@ -1,17 +1,21 @@
 import {type CookieOptions, createServerClient} from "@supabase/ssr";
 import {type NextRequest, NextResponse} from "next/server";
 
-export const updateSession = async (request: NextRequest) => {
-    // This `try/catch` block is only here for the interactive tutorial.
-    // Feel free to remove once you have Supabase connected.
-    try {
-        // Create an unmodified response
-        let response = NextResponse.next({
-            request: {
-                headers: request.headers,
-            },
-        });
+// Sidor i app/(secure). Utloggade besökare skickas till inloggningen redan här:
+// layouten gör samma kontroll, men Next.js renderar sidan parallellt med layouten,
+// så sidans data (t.ex. alla medlemmars telefonnummer) skulle annars följa med svaret.
+const SECURE_PATHS = ["/admin", "/dashboard", "/larm", "/profile"];
 
+const isSecurePath = (pathname: string) =>
+    SECURE_PATHS.some((path) => pathname === path || pathname.startsWith(path + "/"));
+
+// Förnyar användarens session vid varje request så att utgångna access tokens
+// byts ut och de nya cookies sparas. Server Components kan inte skriva cookies,
+// så det måste ske här.
+export const updateSession = async (request: NextRequest) => {
+    let response = NextResponse.next({request});
+
+    try {
         const supabase = createServerClient(
             process.env.NEXT_PUBLIC_SUPABASE_URL!,
             process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -20,13 +24,11 @@ export const updateSession = async (request: NextRequest) => {
                     getAll() {
                         return request.cookies.getAll();
                     },
-                    setAll(cookiesToSet: {name:string, value:string, options:CookieOptions}[]) {
+                    setAll(cookiesToSet: { name: string, value: string, options: CookieOptions }[]) {
                         cookiesToSet.forEach(({name, value}) =>
                             request.cookies.set(name, value),
                         );
-                        response = NextResponse.next({
-                            request,
-                        });
+                        response = NextResponse.next({request});
                         cookiesToSet.forEach(({name, value, options}) =>
                             response.cookies.set(name, value, options),
                         );
@@ -35,29 +37,19 @@ export const updateSession = async (request: NextRequest) => {
             },
         );
 
-        // This will refresh session if expired - required for Server Components
-        // https://supabase.com/docs/guides/auth/server-side/nextjs
-        const user = await supabase.auth.getUser();
+        // Måste anropas direkt efter createServerClient: det är detta som förnyar sessionen.
+        const {data: {user}} = await supabase.auth.getUser();
 
-        // Secure routes
-        if (request.nextUrl.pathname.startsWith("/profile") && user.error) {
-            return NextResponse.redirect(new URL("/sign-in", request.url));
+        if (!user && isSecurePath(request.nextUrl.pathname)) {
+            const redirect = NextResponse.redirect(new URL("/sign-in", request.url));
+            // Behåll ev. cookie-ändringar, t.ex. att en ogiltig session rensas
+            response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+            return redirect;
         }
-
-        if (request.nextUrl.pathname === "/" && !user.error) {
-            return NextResponse.redirect(new URL("/profile", request.url));
-        }
-
-        return response;
     } catch (e) {
-        // If you are here, a Supabase client could not be created!
-        // This is likely because you have not set up environment variables.
-        // Check out http://localhost:3000 for Next Steps.
-        console.error(e)
-        return NextResponse.next({
-            request: {
-                headers: request.headers,
-            },
-        });
+        // Släpp igenom requesten hellre än att låsa ute användaren
+        console.error("Kunde inte förnya sessionen:", e);
     }
+
+    return response;
 };

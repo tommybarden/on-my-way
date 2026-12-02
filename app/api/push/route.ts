@@ -2,6 +2,10 @@ import { sendNotification } from "@/services/server/notifications";
 import { NextResponse } from "next/server";
 
 export async function GET() {
+    // Avstängd: routen är oskyddad och skickar notiser till alla prenumeranter.
+    // Ta bort raden nedan för att aktivera vid felsökning.
+    return NextResponse.json({ error: "Avstängd" }, { status: 404 });
+
     const messages = [
         { title: "TEST", body: "Testar bara" },
         { title: "Ett test", body: "Testar bara" },
