@@ -31,32 +31,67 @@ To use this app, you need:
 2. **Install dependencies**
 
    ```bash
-   npm install
+   yarn install
    ```
 
 3. **Configure environment variables**
-   Rename `.env.example` to `.env.local` and update it with your Supabase credentials:
-
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=[YOUR_SUPABASE_URL]
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=[YOUR_SUPABASE_ANON_KEY]
-   NEXT_PUBLIC_STATION_COORDINATES=[YOUR_STATION_COORDINATES]
-   NEXT_PUBLIC_OPENROUTESERVICE_KEY=[YOUR_OPENROUTESERVICE_KEY]
-   SUPABASE_SERVICE_ROLE_KEY=[YOUR_SUPABASE_SERVICE_ROLE_KEY]
-   DEFAULT_USER_PASSWORD=[YOUR_DEFAULT_USER_PASSWORD]
-   API_KEY=[API_ENDPOINT_SERVICE_KEY]
-   NEXT_PUBLIC_MML_KEY=[MAP_PROVIDER_API_KEY]
-   ```
-
-   You can find these values in your Supabase project settings under API.
-
-4. **Run the development server**
 
    ```bash
-   npm run dev
+   cp .env.example .env.local
+   ```
+
+   Fill in `.env.local`. Each variable is explained in `.env.example`. The Supabase keys are under
+   *Project Settings → API* in your Supabase project.
+
+4. **Create the database structure**
+
+   Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then apply the migrations in
+   `supabase/migrations` to your own Supabase project:
+
+   ```bash
+   supabase login
+   supabase link --project-ref <your-project-ref>
+   supabase db push
+   ```
+
+   For SMS login, enable the Phone provider under *Authentication → Providers* and configure Twilio.
+
+5. **Add users**
+
+   Users log in with their phone number. Each user has this metadata, which the app sets when you create
+   or edit users on the admin page:
+
+   | Field        | Type    | Meaning                          |
+   |--------------|---------|----------------------------------|
+   | `first_name` | string  | First name                       |
+   | `last_name`  | string  | Last name                        |
+   | `number`     | string  | Responder number shown in the UI |
+   | `truck`      | boolean | Has a truck driving licence      |
+   | `smoke`      | boolean | Qualified smoke diver            |
+
+   Create your first user in the Supabase dashboard (*Authentication → Users → Add user*, with a phone
+   number and password), then set its metadata there. Add everyone else from the app's admin page.
+
+6. **Run the development server**
+
+   ```bash
+   yarn dev
    ```
 
    The app will be available at [http://localhost:3000](http://localhost:3000).
+
+### Local development with demo data
+
+To run Supabase locally with three fictional users instead of a hosted project:
+
+```bash
+cp supabase/seed.example.sql supabase/seed.sql
+supabase start
+```
+
+Point `NEXT_PUBLIC_SUPABASE_URL` and the keys in `.env.local` at the values `supabase start` prints, then
+log in with phone number `3580000000001` and password `OMW`. `supabase db reset` rebuilds the local
+database from the migrations and the seed.
 
 ## Deployment
 
