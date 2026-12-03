@@ -39,7 +39,8 @@ A dev container (`.devcontainer/`, Node 22 + Docker) is available; inside it run
 
 - `supabase/seed.sql` is a **dump of real production data** (members' phone numbers, alarms).
   It is gitignored. Never commit it, quote its contents, or copy it anywhere.
-- `supabase/seed.example.sql` holds three fictional demo users; use it for anything shared.
+- `supabase/seed.example.sql` holds fictional demo data (three users, ~40 alarms with dates relative to
+  `now()`). It is the only seed file `config.toml` loads; use it for anything shared.
 - `.env.local` / `.env.prod` hold secrets. Never print or commit them. `.env.example` lists every
   variable and must be updated when a new one is added.
 - Commands needing the database password (`supabase db pull/push/dump`) are run by the maintainer,

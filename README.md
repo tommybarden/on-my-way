@@ -82,16 +82,19 @@ To use this app, you need:
 
 ### Local development with demo data
 
-To run Supabase locally with three fictional users instead of a hosted project:
+To run Supabase locally with demo data instead of a hosted project:
 
 ```bash
-cp supabase/seed.example.sql supabase/seed.sql
-supabase start
+yarn supabase start
 ```
 
+The local database is seeded from `supabase/seed.example.sql`: three fictional users and about 40
+finished alarms from the last ~16 months, with responses, so the dashboard statistics have something
+to show. The alarm dates are relative to the moment the seed is loaded.
+
 Point `NEXT_PUBLIC_SUPABASE_URL` and the keys in `.env.local` at the values `supabase start` prints, then
-log in with phone number `3580000000001` and password `OMW`. `supabase db reset` rebuilds the local
-database from the migrations and the seed.
+log in with phone number `3580000000001` and password `OMW`. `yarn supabase db reset` rebuilds the local
+database from the migrations and the demo seed.
 
 ### Dev container
 

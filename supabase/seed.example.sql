@@ -1,12 +1,13 @@
 -- Demo seed for On My Way.
 --
--- Creates three fictional users so a fresh install can be logged into and tried out.
+-- Creates three fictional users so a fresh install can be logged into and tried out,
+-- and about 40 finished demo alarms so the dashboard statistics have something to show.
 -- Every user gets the same user_metadata fields the app reads and writes
 -- (see services/server/users.ts): first_name, last_name, number, truck, smoke.
 --
--- Usage (local development):
---   cp supabase/seed.example.sql supabase/seed.sql
---   supabase db reset
+-- Loaded automatically by `supabase start` (first run) and `supabase db reset`
+-- (see [db.seed] in config.toml). Alarm dates are relative to now(), so the demo
+-- always covers the last ~16 months, whenever it is loaded.
 --
 -- Log in with a phone number below and the password 'OMW'
 -- (the app's fallback for DEFAULT_USER_PASSWORD).
@@ -69,3 +70,56 @@ BEGIN
         );
     END LOOP;
 END $$;
+
+-- Demo alarms: finished (status 2), spread over the last ~16 months, roughly one every
+-- 12 days. Descriptions follow the SMS format "Klass: <level> - <type>." with a mix of
+-- types weighted like a typical station. Addresses are fictional.
+INSERT INTO public."Alarms" (created_at, description, location, units, status)
+SELECT
+    now() - make_interval(days => i * 12 + (i * 7) % 5, hours => (i * 5) % 24),
+    (ARRAY[
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Räddning - Assistans.',
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Grundalarm - Byggnadsbrand.',
+        'Klass: Litet Alarm - Markbrand.',
+        'Klass: Grundalarm - Automatalarm.',
+        'Klass: Personsökaralarm.',
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Räddning - Fastklämd.',
+        'Klass: Räddning - Assistans.',
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Grundalarm - Fordonsbrand.',
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Litet Alarm - Markbrand.',
+        'Klass: Räddning - Assistans.',
+        'Klass: Litet Alarm - Soteld.',
+        'Klass: Litet Alarm - Automatalarm.',
+        'Klass: Grundalarm - Byggnadsbrand.',
+        'Typ av förstärkning: Tankbil.',
+        'Klass: Litet Alarm.'
+    ])[1 + i % 20],
+    'Demovägen ' || (1 + (i * 3) % 40) || ', Demoby',
+    (ARRAY['J11, J13', 'J11, M31', 'J11, J13, M31', 'J13'])[1 + i % 4],
+    2
+FROM generate_series(1, 40) AS i;
+
+-- One to three of the demo users responded to each alarm, 3-15 minutes away
+INSERT INTO public."Responses" (created_at, alarm_id, created_by, minutes)
+SELECT
+    a.created_at + make_interval(mins => 1 + u.n),
+    a.id,
+    ('00000000-0000-4000-8000-00000000000' || u.n)::uuid,
+    3 + (a.id * u.n * 4) % 13
+FROM public."Alarms" a
+CROSS JOIN generate_series(1, 3) AS u(n)
+WHERE a.status = 2 AND u.n <= 1 + a.id % 3;
+
+-- The station's own first unit started a few minutes into each alarm
+INSERT INTO public."Unit_starts" (created_at, alarm_id, unit)
+SELECT a.created_at + interval '4 minutes', a.id, 'J11'
+FROM public."Alarms" a
+WHERE a.status = 2;
+
+-- Station status: the dashboard shows its screensaver unless the latest status is 'active'
+INSERT INTO public."Log" (category, message) VALUES ('station-event', 'active');
