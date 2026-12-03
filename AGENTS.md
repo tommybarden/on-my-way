@@ -2,6 +2,7 @@
 
 Next.js 15 (App Router) + Supabase app where firefighters acknowledge alarms and report their ETA.
 Package manager is **yarn** (`yarn dev`, `yarn build`, `yarn lint`). There is no test suite.
+A dev container (`.devcontainer/`, Node 22 + Docker) is available; inside it run the Supabase CLI as `yarn supabase`.
 
 ## Layout
 

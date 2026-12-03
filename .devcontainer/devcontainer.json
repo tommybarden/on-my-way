@@ -1,0 +1,36 @@
+{
+  "name": "On My Way",
+  // Node 22 matches the Vercel runtime. The image ships with yarn v1 and git.
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+
+  "features": {
+    // Docker inside the container, needed by `yarn supabase start` for the local Supabase stack
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  // node_modules lives in a volume: much faster than the bind mount on macOS and Windows,
+  // and keeps the container's Linux binaries apart from the host's
+  "mounts": [
+    "source=on-my-way-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+
+  "postCreateCommand": "sudo chown node node_modules && yarn install --frozen-lockfile",
+
+  "forwardPorts": [3000, 54321, 54323],
+  "portsAttributes": {
+    "3000": { "label": "Next.js", "onAutoForward": "notify" },
+    "54321": { "label": "Supabase API", "onAutoForward": "silent" },
+    "54323": { "label": "Supabase Studio", "onAutoForward": "silent" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+
+  "remoteUser": "node"
+}

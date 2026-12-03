@@ -93,6 +93,23 @@ Point `NEXT_PUBLIC_SUPABASE_URL` and the keys in `.env.local` at the values `sup
 log in with phone number `3580000000001` and password `OMW`. `supabase db reset` rebuilds the local
 database from the migrations and the seed.
 
+### Dev container
+
+The repository includes a dev container (`.devcontainer/`) with Node 22, yarn and Docker, so nothing
+but Docker needs to be installed on your machine. Open the folder in VS Code and choose
+*Reopen in Container* (JetBrains IDEs and the `devcontainer` CLI work too). Dependencies are installed
+when the container is created.
+
+Inside the container, use the project's Supabase CLI through yarn:
+
+```bash
+yarn supabase start
+yarn dev
+```
+
+Ports 3000 (app), 54321 (Supabase API) and 54323 (Studio) are forwarded to your machine,
+so the local URLs above work unchanged. `.env.local` is read from the project folder as usual.
+
 ## Deployment
 
 For deployment, you can use Vercel:
