@@ -8,13 +8,67 @@ export interface MonthCount {
     count: number;
 }
 
+export interface TypeShare {
+    label: string;
+    percent: number; // 0-100, rounded
+}
+
 export interface AlarmStats {
     alarmsThisYear: number;
     alarmsSamePeriodLastYear: number;
     daysSinceLastAlarm: number | null;
     averageResponsesPerAlarm: number | null;
     alarmsPerMonth: MonthCount[]; // the last 12 months, oldest first, current month last
+    alarmTypes: TypeShare[]; // the most common incident types of the last 12 months, "Övrigt" last
 }
+
+const TOP_TYPES = 5;
+const OTHER = "Övrigt";
+
+// Incident type from the alarm text. SMS alarms read "Klass: <level> - <type>." where the
+// type is optional; reinforcement requests start with "Typ av förstärkning".
+// Without a type, a response level says nothing about the incident and counts as "Övrigt",
+// while other classes (e.g. "Personsökaralarm") are kept as they are.
+const RESPONSE_LEVELS = ["Litet Alarm", "Grundalarm", "Räddning"];
+
+export const alarmType = (description: string | null): string => {
+    const text = description?.trim() ?? "";
+
+    if (text.startsWith("Typ av förstärkning")) return "Förstärkning";
+
+    const alarmClass = text.match(/^Klass:\s*([^.;]+)/)?.[1].trim();
+    if (!alarmClass) return OTHER;
+
+    const [level, type] = alarmClass.split(/\s+-\s+/);
+
+    if (type?.trim()) return type.trim();
+
+    return RESPONSE_LEVELS.includes(level.trim()) ? OTHER : level.trim() || OTHER;
+};
+
+// Share of each type, the top ones by count and the rest folded into "Övrigt"
+const typeShares = (descriptions: (string | null)[]): TypeShare[] => {
+    if (descriptions.length === 0) return [];
+
+    const counts = new Map<string, number>();
+    for (const description of descriptions) {
+        const type = alarmType(description);
+        counts.set(type, (counts.get(type) ?? 0) + 1);
+    }
+
+    const ranked = [...counts.entries()]
+        .filter(([type]) => type !== OTHER)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "sv"));
+
+    const top = ranked.slice(0, TOP_TYPES);
+    const rest = descriptions.length - top.reduce((sum, [, count]) => sum + count, 0);
+    const percent = (count: number) => Math.round((count / descriptions.length) * 100);
+
+    const shares = top.map(([label, count]) => ({ label, percent: percent(count) }));
+    if (rest > 0) shares.push({ label: OTHER, percent: percent(rest) });
+
+    return shares;
+};
 
 // Calendar date of a moment in the station's time zone, so years, months and days
 // switch at local midnight rather than UTC midnight.
@@ -48,14 +102,18 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
         const since = new Date(Date.UTC(today.year - 1, 0, 1) - 86_400_000).toISOString();
 
         const [{ data: alarms, error: alarmsError }, { data: latest, error: latestError }] = await Promise.all([
-            supabase.from("Alarms").select("id, created_at").gte("created_at", since),
+            supabase.from("Alarms").select("id, created_at, description").gte("created_at", since),
             supabase.from("Alarms").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
         ]);
 
         if (alarmsError) throw alarmsError;
         if (latestError) throw latestError;
 
-        const dated = (alarms ?? []).map((alarm) => ({ id: alarm.id as number, ...localDate(new Date(alarm.created_at)) }));
+        const dated = (alarms ?? []).map((alarm) => ({
+            id: alarm.id as number,
+            description: alarm.description as string | null,
+            ...localDate(new Date(alarm.created_at)),
+        }));
 
         const thisYear = dated.filter((alarm) => alarm.year === today.year);
 
@@ -92,12 +150,17 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
             });
         }
 
+        // The same window as the month chart: from the first day of the month 11 months ago
+        const firstMonth = today.year * 12 + today.month - 12;
+        const lastTwelveMonths = dated.filter((alarm) => alarm.year * 12 + alarm.month - 1 >= firstMonth);
+
         return {
             alarmsThisYear: thisYear.length,
             alarmsSamePeriodLastYear: samePeriodLastYear.length,
             daysSinceLastAlarm: latest ? daysBetween(new Date(latest.created_at), now) : null,
             averageResponsesPerAlarm,
             alarmsPerMonth,
+            alarmTypes: typeShares(lastTwelveMonths.map((alarm) => alarm.description)),
         };
     } catch (e) {
         console.error("Error in getAlarmStats:", e);

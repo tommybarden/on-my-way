@@ -1,7 +1,9 @@
-import { getAlarmStats, MonthCount } from "@/services/server/stats";
+import { getAlarmStats, MonthCount, TypeShare } from "@/services/server/stats";
 
 // One series, so one color: the app's red accent, checked for contrast on both themes
 const BAR_COLOR = "#e5484d";
+// Neutral grey for the "Övrigt" remainder, readable on both themes
+const OTHER_COLOR = "#8b8d98";
 
 const monthName = (month: number, style: "short" | "long") =>
     new Intl.DateTimeFormat("sv-SE", { month: style, timeZone: "UTC" })
@@ -82,10 +84,10 @@ function MonthChart({ months }: { months: MonthCount[] }) {
                     </div>
 
                     {/* X axis */}
-                    <div className="mt-2 flex text-muted-foreground lg:text-lg xl:text-xl">
+                    <div className="mt-2 flex text-muted-foreground lg:text-base xl:text-lg">
                         {months.map((m) => (
                             <div key={`${m.year}-${m.month}`} className="flex-1 text-center">
-                                {monthName(m.month, "short")}
+                                {monthName(m.month, "short").slice(0, 3)}
                             </div>
                         ))}
                     </div>
@@ -101,6 +103,54 @@ function MonthChart({ months }: { months: MonthCount[] }) {
                 <tbody>
                     {months.map((m) => (
                         <tr key={`${m.year}-${m.month}`}><td>{monthName(m.month, "long")} {m.year}</td><td>{m.count}</td></tr>
+                    ))}
+                </tbody>
+            </table>
+        </figure>
+    );
+}
+
+// Ranked list of horizontal bars. "Övrigt" is a remainder, not a type, so it is drawn in grey.
+function TypeChart({ types }: { types: TypeShare[] }) {
+    if (types.length === 0) {
+        return null;
+    }
+
+    const max = Math.max(...types.map((t) => t.percent), 1);
+
+    return (
+        <figure className="rounded-xl border border-border p-6">
+            <figcaption className="text-muted-foreground lg:text-2xl xl:text-3xl mb-6">
+                Vanligaste larmtyper
+                <span className="block lg:text-lg xl:text-xl">Senaste 12 månaderna</span>
+            </figcaption>
+
+            <div className="flex flex-col gap-4 lg:text-xl xl:text-2xl" aria-hidden="true">
+                {types.map((t) => (
+                    <div key={t.label} title={`${t.label}: ${t.percent} %`}>
+                        <div className="flex justify-between gap-4 mb-1">
+                            <span>{t.label}</span>
+                            <span className="font-semibold tabular-nums">{t.percent} %</span>
+                        </div>
+                        <div
+                            className="h-3 xl:h-4 rounded-r"
+                            style={{
+                                width: `${Math.max((t.percent / max) * 100, 1)}%`,
+                                backgroundColor: t.label === "Övrigt" ? OTHER_COLOR : BAR_COLOR,
+                            }}
+                        />
+                    </div>
+                ))}
+            </div>
+
+            <table className="sr-only">
+                <caption>Vanligaste larmtyper, senaste 12 månaderna</caption>
+                <thead>
+                    <tr><th scope="col">Larmtyp</th><th scope="col">Andel av larmen</th></tr>
+                </thead>
+                <tbody>
+                    {types.map((t) => (
+                        <tr key={t.label}><td>{t.label}</td><td>{t.percent} %</td></tr>
                     ))}
                 </tbody>
             </table>
@@ -139,7 +189,10 @@ export default async function AlarmStats(props: { className?: string }) {
                 />
             </div>
 
-            <MonthChart months={stats.alarmsPerMonth} />
+            <div className="grid grid-cols-1 xl:grid-cols-[3fr_2fr] gap-6">
+                <MonthChart months={stats.alarmsPerMonth} />
+                <TypeChart types={stats.alarmTypes} />
+            </div>
         </div>
     );
 }
