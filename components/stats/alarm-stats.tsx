@@ -1,8 +1,10 @@
 import {getAlarmStats} from "@/services/server/stats";
 import {formatDecimal} from "./format";
+import HourChart from "./hour-chart";
 import MonthChart from "./month-chart";
 import StatTile from "./stat-tile";
 import TypeChart from "./type-chart";
+import WeekdayChart from "./weekday-chart";
 
 // The statistics column of the idle dashboard: fetches the numbers and lays out the pieces
 export default async function AlarmStats(props: { className?: string }) {
@@ -40,6 +42,11 @@ export default async function AlarmStats(props: { className?: string }) {
             <div className="grid flex-1 grid-cols-1 xl:grid-cols-[3fr_2fr] gap-6">
                 <MonthChart months={stats.alarmsPerMonth}/>
                 <TypeChart types={stats.alarmTypes}/>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-[2fr_3fr] gap-6">
+                <WeekdayChart counts={stats.alarmsPerWeekday}/>
+                <HourChart counts={stats.alarmsPerHour}/>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

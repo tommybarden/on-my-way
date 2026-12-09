@@ -23,3 +23,9 @@ export const niceAxis = (max: number) => {
 
     return {top, ticks: Array.from({length: top / stepSize + 1}, (_, i) => i * stepSize)};
 };
+
+// weekday: 0 = Monday ... 6 = Sunday
+export const weekdayName = (weekday: number, style: "short" | "long") =>
+    new Intl.DateTimeFormat("sv-SE", {weekday: style, timeZone: "UTC"})
+        .format(new Date(Date.UTC(2024, 0, 1 + weekday))) // 1 January 2024 was a Monday
+        .replace(".", "");

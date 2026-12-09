@@ -4,7 +4,7 @@ import { createAdminClient } from "@/utils/supabase/server";
 import { TypeShare, typeShares } from "./alarm-types";
 import { responseStats } from "./responses";
 import { stationHoursPerDay } from "./staffing";
-import { daysBetween, localDate, startOfLocalMonth } from "./time";
+import { daysBetween, localDate, localTime, startOfLocalMonth } from "./time";
 
 export { alarmType, OTHER_TYPE } from "./alarm-types";
 export type { TypeShare } from "./alarm-types";
@@ -22,6 +22,8 @@ export interface AlarmStats {
     averageResponsesPerAlarm: number | null; // last 12 months
     activeUsers: number; // users who responded to 2 or more alarms in the last 12 months
     alarmsPerMonth: MonthCount[]; // the last 12 months, oldest first, current month last
+    alarmsPerWeekday: number[]; // last 12 months, 7 counts, Monday first
+    alarmsPerHour: number[]; // last 12 months, 24 counts, hour 0 first (local time)
     alarmTypes: TypeShare[]; // the most common incident types of the last 12 months, "Övrigt" last
     stationHoursPerDay: number | null; // average hours per day the station was staffed, last 12 months
 }
@@ -46,7 +48,7 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
         const dated = (alarms ?? []).map((alarm) => ({
             id: alarm.id as number,
             description: alarm.description as string | null,
-            ...localDate(new Date(alarm.created_at)),
+            ...localTime(new Date(alarm.created_at)),
         }));
 
         const thisYear = dated.filter((alarm) => alarm.year === today.year);
@@ -74,6 +76,11 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
         const firstMonth = today.year * 12 + today.month - 12;
         const lastTwelveMonths = dated.filter((alarm) => alarm.year * 12 + alarm.month - 1 >= firstMonth);
 
+        const alarmsPerWeekday = Array.from({ length: 7 }, (_, weekday) =>
+            lastTwelveMonths.filter((alarm) => alarm.weekday === weekday).length);
+        const alarmsPerHour = Array.from({ length: 24 }, (_, hour) =>
+            lastTwelveMonths.filter((alarm) => alarm.hour === hour).length);
+
         const firstMonthYear = Math.floor(firstMonth / 12);
         const windowStart = startOfLocalMonth(firstMonthYear, firstMonth - firstMonthYear * 12 + 1);
 
@@ -89,6 +96,8 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
             averageResponsesPerAlarm,
             activeUsers,
             alarmsPerMonth,
+            alarmsPerWeekday,
+            alarmsPerHour,
             alarmTypes: typeShares(lastTwelveMonths.map((alarm) => alarm.description)),
             stationHoursPerDay: stationHours,
         };

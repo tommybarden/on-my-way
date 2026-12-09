@@ -16,6 +16,15 @@ export const localDate = (date: Date) => {
     return { year: get("year"), month: get("month"), day: get("day") };
 };
 
+// Local date plus the hour (0-23) and weekday (0 = Monday ... 6 = Sunday)
+export const localTime = (date: Date) => {
+    const day = localDate(date);
+    const hour = Number(new Intl.DateTimeFormat("en-GB", {timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23"}).format(date));
+    const weekday = (new Date(Date.UTC(day.year, day.month - 1, day.day)).getUTCDay() + 6) % 7;
+
+    return {...day, hour, weekday};
+};
+
 // Whole calendar days between two moments, counted in local dates
 export const daysBetween = (from: Date, to: Date) => {
     const a = localDate(from);
