@@ -45,7 +45,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ ev
 
             case 'alarm-off':
                 console.log('Alarm-off')
-                await sendNotification('Insatsen avslutad. Återgå i beredskap.');
+                //await sendNotification('Insatsen avslutad. Återgå i beredskap.');
                 const endResult = await endAlarm();
                 if (!endResult) throw new Error("Failed to end alarm");
                 break;
