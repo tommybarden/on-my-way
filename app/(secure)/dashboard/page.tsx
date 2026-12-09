@@ -8,7 +8,7 @@ import {getAllUsers} from "@/services/server/users";
 import StartedUnitsList from "@/components/confirms/started-units";
 import ScreenSaver from "@/components/default/dashboard-screensaver";
 import AlarmCanceled from "@/components/alarms/alarm-canceled";
-import AlarmStats from "@/components/default/alarm-stats";
+import AlarmStats from "@/components/stats/alarm-stats";
 import {AlarmProvider} from "@/components/providers/alarm-provider";
 import {UsersProvider} from "@/components/providers/users-provider";
 

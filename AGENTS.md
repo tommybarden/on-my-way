@@ -10,6 +10,8 @@ A dev container (`.devcontainer/`, Node 22 + Docker) is available; inside it run
 - `app/api/*`: endpoints called by external systems (SMS alarm, station events, unit starts),
   all protected by the shared secret `API_KEY`. See `app/api/README.md`.
 - `services/server/*`: server actions and data access; `services/client/*`: browser-side Supabase calls.
+- `components/stats/` + `services/server/stats/`: idle-dashboard statistics. One file per chart or
+  calculation; `alarm-stats.tsx` and `stats/index.ts` only fetch and combine.
 - `utils/supabase/`: Supabase clients. `createAdminClient` uses the service role key: server only.
 - `components/providers/`: shared page data, read with hooks instead of props.
   `useCurrentUser()` works on every page in `app/(secure)` (set in its layout).
