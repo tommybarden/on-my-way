@@ -121,5 +121,17 @@ SELECT a.created_at + interval '4 minutes', a.id, 'J11'
 FROM public."Alarms" a
 WHERE a.status = 2;
 
--- Station status: the dashboard shows its screensaver unless the latest status is 'active'
+-- Station staffing: someone unlocks the station ('active') and the last one locks up
+-- ('all-off'). A 2-9 hour session every other evening, plus an overnight one each month.
+INSERT INTO public."Log" (created_at, category, message)
+SELECT event.at, 'station-event', event.message
+FROM generate_series(1, 240) AS i
+CROSS JOIN LATERAL (
+    SELECT date_trunc('day', now()) - make_interval(days => i * 2) + interval '17 hours' AS opened,
+           make_interval(hours => CASE WHEN i % 15 = 0 THEN 16 ELSE 2 + (i * 7) % 8 END) AS duration
+) AS s
+CROSS JOIN LATERAL (VALUES (s.opened, 'active'), (s.opened + s.duration, 'all-off')) AS event(at, message);
+
+-- The station is staffed right now: the dashboard shows its screensaver unless the latest
+-- status is 'active'
 INSERT INTO public."Log" (category, message) VALUES ('station-event', 'active');
