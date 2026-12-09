@@ -10,9 +10,8 @@ export interface Bar {
 
 // Vertical bars counting alarms, with a y axis and hairline gridlines.
 // The busiest bar always gets its count on top; callers can label more bars.
-export default function BarChart({title, subtitle, bars, columnName}: {
+export default function BarChart({title, bars, columnName}: {
     title: string;
-    subtitle?: string;
     bars: Bar[];
     columnName: string; // heading of the first column in the screen reader table
 }) {
@@ -22,10 +21,7 @@ export default function BarChart({title, subtitle, bars, columnName}: {
 
     return (
         <figure className="flex flex-col rounded-xl border border-border p-6">
-            <figcaption className="text-muted-foreground lg:text-2xl xl:text-3xl mb-6">
-                {title}
-                {subtitle && <span className="block lg:text-lg xl:text-xl">{subtitle}</span>}
-            </figcaption>
+            <figcaption className="text-muted-foreground lg:text-2xl xl:text-3xl mb-6">{title}</figcaption>
 
             {/* Fills the height the figure gets: the y axis and plot share the first row, the x axis sits below */}
             <div className="grid flex-1 min-h-56 grid-cols-[2rem_1fr] grid-rows-[1fr_auto] gap-x-3">
@@ -79,7 +75,7 @@ export default function BarChart({title, subtitle, bars, columnName}: {
 
             {/* The same data as a table, for screen readers */}
             <table className="sr-only">
-                <caption>{title}{subtitle ? `, ${subtitle.toLowerCase()}` : ""}</caption>
+                <caption>{title}</caption>
                 <thead>
                 <tr>
                     <th scope="col">{columnName}</th>

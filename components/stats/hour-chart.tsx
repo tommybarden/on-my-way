@@ -7,7 +7,6 @@ export default function HourChart({counts}: { counts: number[] }) {
     return (
         <BarChart
             title="Larm per timme"
-            subtitle="Senaste 12 månaderna"
             columnName="Timme"
             bars={counts.map((count, h) => ({
                 key: String(h),

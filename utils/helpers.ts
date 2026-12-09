@@ -25,7 +25,7 @@ const ownUnitPrefixes = (process.env.NEXT_PUBLIC_OWN_UNIT_PREFIX?.trim() || 'J1'
     .map(prefix => prefix.trim())
     .filter(Boolean);
 
-const isOwnUnit = (unit: string) => ownUnitPrefixes.some(prefix => unit.startsWith(prefix));
+export const isOwnUnit = (unit: string) => ownUnitPrefixes.some(prefix => unit.startsWith(prefix));
 
 export const filterUnits = (input: string, own: boolean): string => {
     const units = input.split(',').map(unit => unit.trim());

@@ -6,7 +6,6 @@ export default function WeekdayChart({counts}: { counts: number[] }) {
     return (
         <BarChart
             title="Larm per veckodag"
-            subtitle="Senaste 12 månaderna"
             columnName="Veckodag"
             bars={counts.map((count, weekday) => ({
                 key: String(weekday),

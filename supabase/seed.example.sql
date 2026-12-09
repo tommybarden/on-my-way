@@ -104,22 +104,30 @@ SELECT
     2
 FROM generate_series(1, 40) AS i;
 
--- One to three of the demo users responded to each alarm, 3-15 minutes away
+-- One to three of the demo users responded to each alarm, 3-15 minutes away,
+-- now and then going straight to the scene ("Far direkt", stored as -1)
 INSERT INTO public."Responses" (created_at, alarm_id, created_by, minutes)
 SELECT
     a.created_at + make_interval(mins => 1 + u.n),
     a.id,
     ('00000000-0000-4000-8000-00000000000' || u.n)::uuid,
-    3 + (a.id * u.n * 4) % 13
+    CASE WHEN (a.id + u.n) % 7 = 0 THEN -1 ELSE 3 + (a.id * u.n * 4) % 13 END
 FROM public."Alarms" a
 CROSS JOIN generate_series(1, 3) AS u(n)
 WHERE a.status = 2 AND u.n <= 1 + a.id % 3;
 
--- The station's own first unit started a few minutes into each alarm
+-- Units that started: J11 on every alarm after 3-8 minutes, J13 and the neighbouring
+-- station's M31 (not an own unit) a little later on the alarms that list them
 INSERT INTO public."Unit_starts" (created_at, alarm_id, unit)
-SELECT a.created_at + interval '4 minutes', a.id, 'J11'
+SELECT a.created_at + make_interval(mins => (3 + a.id % 6)::int), a.id, 'J11'
 FROM public."Alarms" a
 WHERE a.status = 2;
+
+INSERT INTO public."Unit_starts" (created_at, alarm_id, unit)
+SELECT a.created_at + make_interval(mins => (6 + a.id % 6)::int), a.id, unit.name
+FROM public."Alarms" a
+CROSS JOIN (VALUES ('J13'), ('M31')) AS unit(name)
+WHERE a.status = 2 AND a.units LIKE '%' || unit.name || '%';
 
 -- Station staffing: someone unlocks the station ('active') and the last one locks up
 -- ('all-off'). A 2-9 hour session every other evening, plus an overnight one each month.

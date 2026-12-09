@@ -4,10 +4,12 @@ import { createAdminClient } from "@/utils/supabase/server";
 import { TypeShare, typeShares } from "./alarm-types";
 import { responseStats } from "./responses";
 import { stationHoursPerDay } from "./staffing";
+import { unitStats, VehicleShare } from "./units";
 import { daysBetween, localDate, localTime, startOfLocalMonth } from "./time";
 
 export { alarmType, OTHER_TYPE } from "./alarm-types";
 export type { TypeShare } from "./alarm-types";
+export type { VehicleShare } from "./units";
 
 export interface MonthCount {
     year: number;
@@ -26,6 +28,9 @@ export interface AlarmStats {
     alarmsPerHour: number[]; // last 12 months, 24 counts, hour 0 first (local time)
     alarmTypes: TypeShare[]; // the most common incident types of the last 12 months, "Övrigt" last
     stationHoursPerDay: number | null; // average hours per day the station was staffed, last 12 months
+    averageEtaMinutes: number | null; // average minutes to the station that responders reported (up to MAX_RESPONSE_MINUTES)
+    firstUnitMinutes: number | null; // median minutes from alarm until the first own unit started (up to MAX_RESPONSE_MINUTES)
+    vehicles: VehicleShare[]; // own units by share of alarms they started on, most used first
 }
 
 export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null> => {
@@ -47,6 +52,7 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
 
         const dated = (alarms ?? []).map((alarm) => ({
             id: alarm.id as number,
+            createdAt: new Date(alarm.created_at).getTime(),
             description: alarm.description as string | null,
             ...localTime(new Date(alarm.created_at)),
         }));
@@ -84,22 +90,26 @@ export const getAlarmStats = async (now = new Date()): Promise<AlarmStats | null
         const firstMonthYear = Math.floor(firstMonth / 12);
         const windowStart = startOfLocalMonth(firstMonthYear, firstMonth - firstMonthYear * 12 + 1);
 
-        const [{ averageResponsesPerAlarm, activeUsers }, stationHours] = await Promise.all([
+        const [responses, stationHours, units] = await Promise.all([
             responseStats(supabase, lastTwelveMonths.map((alarm) => alarm.id)),
             stationHoursPerDay(supabase, windowStart, now),
+            unitStats(supabase, lastTwelveMonths),
         ]);
 
         return {
             alarmsThisYear: thisYear.length,
             alarmsSamePeriodLastYear: samePeriodLastYear.length,
             daysSinceLastAlarm: latest ? daysBetween(new Date(latest.created_at), now) : null,
-            averageResponsesPerAlarm,
-            activeUsers,
+            averageResponsesPerAlarm: responses.averageResponsesPerAlarm,
+            activeUsers: responses.activeUsers,
             alarmsPerMonth,
             alarmsPerWeekday,
             alarmsPerHour,
             alarmTypes: typeShares(lastTwelveMonths.map((alarm) => alarm.description)),
             stationHoursPerDay: stationHours,
+            averageEtaMinutes: responses.averageEtaMinutes,
+            firstUnitMinutes: units.firstUnitMinutes,
+            vehicles: units.vehicles,
         };
     } catch (e) {
         console.error("Error in getAlarmStats:", e);

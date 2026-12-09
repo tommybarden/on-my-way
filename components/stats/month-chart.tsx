@@ -8,7 +8,6 @@ export default function MonthChart({months}: { months: MonthCount[] }) {
     return (
         <BarChart
             title="Larm per månad"
-            subtitle="Senaste 12 månaderna"
             columnName="Månad"
             bars={months.map((m) => ({
                 key: `${m.year}-${m.month}`,
