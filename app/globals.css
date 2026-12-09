@@ -68,3 +68,9 @@
   }
 }
 
+
+/* The dashboard runs on a wall screen: whatever does not fit is cut off instead of scrolling */
+html:has(.dashboard),
+body:has(.dashboard) {
+  overflow: hidden;
+}
