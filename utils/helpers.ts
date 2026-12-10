@@ -62,7 +62,7 @@ export const prettyDate = (isoDate: string, options: PrettyDateOptions = {date: 
 export const getStationETA = async (lonlat: string) => {
     const station = process.env.NEXT_PUBLIC_STATION_COORDINATES ?? '';
     const apiKey = process.env.NEXT_PUBLIC_OPENROUTESERVICE_KEY;
-    const endpoint = 'https://api.openrouteservice.org/v2/directions/driving-car/json';
+    const endpoint = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car/json';
 
     if (!apiKey) {
         console.error("ORS API key is missing.");
